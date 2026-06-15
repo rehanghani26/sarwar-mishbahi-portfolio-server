@@ -48,6 +48,10 @@ const questionSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  videoUrl: {
+    type: String,
+    default: '',
+  },
   viewCount: {
     type: Number,
     default: 0,

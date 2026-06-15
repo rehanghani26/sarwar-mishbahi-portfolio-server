@@ -204,6 +204,24 @@ const seedDatabase = async () => {
     ]);
     console.log('Events seeded.');
 
+    console.log('Seeding Questions...');
+    await Question.create([
+      {
+        fullName: 'Ahmad Khan',
+        email: 'ahmad@example.com',
+        phoneNumber: '+923001234567',
+        category: 'Business',
+        questionTitle: 'Ruling on Dropshipping in Islamic Finance',
+        detailedQuestion: 'Is it permissible to run a dropshipping business where I sell products that I do not physically possess at the time of transaction?',
+        status: 'answered',
+        answerContent: '<p>Dropshipping is permissible under Islamic jurisprudence provided the contract is structured as a Salam transaction (forward sale) or as an agency (Wakalah) agreement. In a standard Salam contract, the seller must specify all product specifications, receive the full payment upfront, and guarantee delivery of the item. Alternatively, acting as an authorized agent (Wakeel) for the supplier is also fully compliant.</p>',
+        isPublic: true,
+        videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        answeredAt: new Date()
+      }
+    ]);
+    console.log('Questions seeded.');
+
     console.log('Database Seeding Completed Successfully.');
     process.exit(0);
   } catch (error) {

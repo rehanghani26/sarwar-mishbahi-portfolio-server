@@ -119,7 +119,7 @@ export const getAdminQuestions = async (req, res) => {
 // @route   PUT /api/questions/answer/:id
 // @access  Private (Admin)
 export const answerQuestion = async (req, res) => {
-  const { answerContent, isPublic } = req.body;
+  const { answerContent, isPublic, videoUrl } = req.body;
 
   try {
     const question = await Question.findById(req.params.id);
@@ -127,6 +127,7 @@ export const answerQuestion = async (req, res) => {
     if (question) {
       question.answerContent = answerContent !== undefined ? answerContent : question.answerContent;
       question.isPublic = isPublic !== undefined ? isPublic : question.isPublic;
+      question.videoUrl = videoUrl !== undefined ? videoUrl : (question.videoUrl || '');
       
       if (answerContent) {
         question.status = 'answered';
