@@ -38,42 +38,45 @@ const seedDatabase = async () => {
 
     console.log('Creating Website Settings & Biography...');
     const settings = await WebsiteSettings.create({
+      language: 'Urdu',
+      englishFont: 'Inter',
+      urduFont: 'Noto Nastaliq Urdu',
       scholarInfo: {
-        fullName: 'Dr. Islamic Scholar',
-        title: 'Mufti & Professor of Islamic Jurisprudence',
-        bio: 'Dr. Islamic Scholar is an esteemed educator and jurist dedicated to providing verified Islamic knowledge, fatwas, and publications to the global Muslim community.',
+        fullName: 'ڈاکٹر اسلامی اسکالر',
+        title: 'مفتی اور پروفیسر آف اسلامک جیورسپروڈنس',
+        bio: 'ڈاکٹر اسلامی اسکالر ایک معزز معلم اور قانون دان ہیں جو عالمی مسلم کمیونٹی کو مستند اسلامی علم، فتاویٰ اور مطبوعات فراہم کرنے کے لیے وقف ہیں۔',
         education: {
-          madrasah: 'Al-Azhar University, Islamic Law Major',
-          university: 'PhD in Islamic Studies, University of Madinah',
+          madrasah: 'جامعہ الازہر، اسلامی قانون میں مہارت',
+          university: 'پی ایچ ڈی اسلامک اسٹڈیز، جامعہ اسلامیہ مدینہ منورہ',
         },
         qualifications: [
-          'Doctorate in Shariah (PhD)',
-          'Master of Islamic Jurisprudence',
-          'Ijazah in Hadith Sciences'
+          'ڈاکٹریٹ ان شریعہ (PhD)',
+          'ماسٹر آف اسلامک جیورسپروڈنس',
+          'اجازت نامہ علومِ حدیث'
         ],
         areasOfExpertise: [
-          'Fiqh (Islamic Jurisprudence)',
-          'Hadith Analysis',
-          'Islamic Finance',
-          'Family Counseling'
+          'فقہ (اسلامی قانون)',
+          'حدیث کا تجزیہ',
+          'اسلامی مالیات',
+          'خاندانی مشاورت'
         ],
-        teachingExperience: 'Over 20 years teaching Islamic Law at undergraduate and graduate levels.',
+        teachingExperience: 'انڈرگریجویٹ اور گریجویٹ سطح پر اسلامی قانون پڑھانے کا 20 سال سے زیادہ کا تجربہ۔',
         researchInterests: [
-          'Modern Financial Transactions in Fiqh',
-          'Comparative Constitutional Law in Shariah',
-          'Minority Muslim Jurisprudence'
+          'فقہ میں جدید مالیاتی لین دین',
+          'شریعہ میں تقابلی آئینی قانون',
+          'اقلیتی مسلم فقہ'
         ],
         institutionsAssociatedWith: [
-          'Global Islamic Research Academy',
-          'International Council of Islamic Scholars'
+          'عالمی اسلامی ریسرچ اکیڈمی',
+          'انٹرنیشنل کونسل آف اسلامک اسکالرز'
         ],
         achievements: [
-          'Author of over 15 books on Fiqh',
-          'Lifetime Achievement Award in Shariah Research'
+          'فقہ پر 15 سے زائد کتب کے مصنف',
+          'شریعہ ریسرچ میں لائف ٹائم اچیومنٹ ایوارڈ'
         ]
       },
       contactInfo: {
-        address: '100 Minaret Road, Knowledge District, Islamic Center',
+        address: '100 منار روڈ، نالج ڈسٹرکٹ، اسلامک سینٹر',
         phone: '+1 (800) 555-ISLAM',
         whatsapp: '+1 (800) 555-WHATS',
         email: 'scholar@islamicknowledge.com',
@@ -85,14 +88,14 @@ const seedDatabase = async () => {
         instagram: 'https://instagram.com/scholardemo',
       },
       homepageSettings: {
-        heroName: 'Dr. Islamic Scholar',
-        heroTitle: 'Sheikh & Professor of Islamic Studies',
-        heroIntroduction: 'Welcome to the official online platform of Dr. Islamic Scholar. Access verified Islamic knowledge through publications, lectures, fatwas, and interactive Q&A services.',
-        heroMission: 'To make authentic Islamic teachings accessible, actionable, and aligned with classical scholarship in the modern world.',
+        heroName: 'ڈاکٹر اسلامی اسکالر',
+        heroTitle: 'شیخ اور پروفیسر آف اسلامک اسٹڈیز',
+        heroIntroduction: 'ڈاکٹر اسلامی اسکالر کے آفیشل آن لائن پلیٹ فارم پر خوش آمدید۔ مطبوعات، بیانات، فتاویٰ اور انٹرایکٹو سوال و جواب کے ذریعے مستند اسلامی علم تک رسائی حاصل کریں۔',
+        heroMission: 'مستند اسلامی تعلیمات کو جدید دنیا میں کلاسیکی اسکالرشپ کے مطابق قابلِ رسائی اور قابلِ عمل بنانا۔',
       },
       seoSettings: {
-        metaTitle: 'Dr. Islamic Scholar - Authentic Knowledge & Guidance',
-        metaDescription: 'Access scholarly articles, verified fatwas, download books, watch bayans, ask questions, and contact the scholar.',
+        metaTitle: 'ڈاکٹر اسلامی اسکالر - مستند علم اور رہنمائی',
+        metaDescription: 'علمی مضامین، تصدیق شدہ فتاویٰ تک رسائی حاصل کریں، کتب ڈاؤن لوڈ کریں، بیانات دیکھیں، سوالات پوچھیں اور اسکالر سے رابطہ کریں۔',
       }
     });
     console.log('Website settings initialized.');
@@ -100,25 +103,25 @@ const seedDatabase = async () => {
     console.log('Seeding Articles...');
     await Article.create([
       {
-        title: 'Understanding the Foundations of Islamic Jurisprudence (Fiqh)',
+        title: 'اصولِ فقہ کی بنیادوں کو سمجھنا',
         slug: 'understanding-foundations-islamic-jurisprudence-fiqh',
-        summary: 'An introductory overview of how Islamic rulings are derived from the primary sources: the Quran and Sunnah.',
+        summary: 'ایک تعارفی جائزہ کہ کس طرح بنیادی مآخذ (قرآن و سنت) سے اسلامی احکامات اخذ کیے جاتے ہیں۔',
         category: 'Fiqh',
-        tags: ['Fiqh', 'Islamic Law', 'Shariah'],
+        tags: ['فقہ', 'اسلامی قانون', 'شریعہ'],
         featuredImage: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=1000',
-        fullContent: '<p>Islamic jurisprudence, or Fiqh, is the human understanding and application of Shariah. Shariah represents the divine law as outlined in the Quran and the teachings of Prophet Muhammad (peace be upon him). Fiqh is derived by scholars through a systematic methodology known as Usul al-Fiqh.</p><p>The four primary sources utilized by the majority of Sunni schools of thought are: 1) The Quran, 2) The Sunnah, 3) Ijma (Consensus of scholars), and 4) Qiyas (Analogical reasoning). Through these sources, jurists address new situations and construct codes of conduct that guide Muslims in daily worship and social transactions.</p>',
-        references: ['Usul al-Fiqh by Imam al-Juwayni', 'Al-Muwafaqat by Imam al-Shatibi'],
+        fullContent: '<p>اسلامی فقہ، یا فقہ، شریعت کی انسانی تفہیم اور اطلاق ہے۔ شریعت سے مراد وہ الہی قانون ہے جو قرآن مجید اور رسول اللہ صلی اللہ علیہ وسلم کی تعلیمات میں بیان کیا گیا ہے۔ فقہ کو علماء ایک منظم طریقہ کار کے ذریعے اخذ کرتے ہیں جسے اصول الفقہ کہا جاتا ہے۔</p><p>اہل سنت کے اکثریتی مکاتب فکر کے نزدیک چار بنیادی مآخذ ہیں: 1) قرآن مجید، 2) سنت نبوی، 3) اجماع (علماء کا اتفاق رائے)، اور 4) قیاس (عقلی مشابہت)۔ ان مآخذ کے ذریعے، فقہاء نئے مسائل کا حل تلاش کرتے ہیں اور ایسے ضابطہ اخلاق مرتب کرتے ہیں جو مسلمانوں کی روزمرہ کی عبادت اور سماجی لین دین میں رہنمائی کرتے ہیں۔</p>',
+        references: ['اصول الفقہ از امام الحرمین الجوینی', 'الموافقات از امام الشاطبی'],
         viewCount: 120
       },
       {
-        title: 'Preserving the Prophet’s Legacy: The Science of Hadith',
+        title: 'رسول اللہ ﷺ کی میراث کی حفاظت: علمِ حدیث',
         slug: 'preserving-prophets-legacy-science-of-hadith',
-        summary: 'An exploration of the rigorous methodology used by classical scholars to verify the authenticity of prophetic traditions.',
+        summary: 'اس بات کا جائزہ کہ کلاسیکی علماء نے نبوی روایات کی صحت کی تصدیق کے لیے کون سا سخت طریقہ کار استعمال کیا۔',
         category: 'Hadith',
-        tags: ['Hadith', 'Sunnah', 'Scholarship'],
+        tags: ['حدیث', 'سنت', 'علمِ حدیث'],
         featuredImage: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80&w=1000',
-        fullContent: '<p>The preservation of the Sunnah is one of the most remarkable accomplishments in intellectual history. The Science of Hadith criticism (Mustalah al-Hadith) was developed to determine the authenticity of narrations attributed to Prophet Muhammad.</p><p>Scholars categorize Hadith into grades based on the trustworthiness of the narrators, the continuity of the chain of transmission (Isnad), and the absence of hidden defects (Illah) or contradictions. This rigorous vetting process ensures that Muslims follow authentic guidance in their beliefs and practices.</p>',
-        references: ['Muqaddimah Ibn al-Salah', 'Nuzhat al-Nazar by Ibn Hajar al-Asqalani'],
+        fullContent: '<p>سنت نبوی کی حفاظت علمی تاریخ کے شاندار کارناموں میں سے ایک ہے۔ علمِ جرح و تعدیل اور مصطلح الحدیث کو رسول اللہ صلی اللہ علیہ وسلم کی طرف منسوب روایات کی صحت کا تعین کرنے کے لیے تیار کیا گیا تھا۔</p><p>علماء نے راویوں کی ثقاہت، سند کے تسلسل (اتصالِ سند)، اور پوشیدہ علل (عیوب) یا شذوذ کی عدم موجودگی کی بنیاد پر احادیث کو مختلف درجات میں تقسیم کیا ہے۔ یہ سخت جانچ پڑتال اس بات کو یقینی بناتی ہے کہ مسلمان اپنے عقائد اور اعمال میں صرف صحیح اور مستند رہنمائی پر عمل کریں۔</p>',
+        references: ['مقدمہ ابن الصلاح', 'نزہۃ النظر شرح نخبت الفکر از حافظ ابن حجر عسقلانی'],
         viewCount: 95
       }
     ]);
@@ -127,19 +130,19 @@ const seedDatabase = async () => {
     console.log('Seeding Fatwas...');
     await Fatwa.create([
       {
-        title: 'Determining the Intention (Niyyah) for Mandatory Fasting',
+        title: 'رمضان کے فرض روزے کے لیے نیت کا وقت اور طریقہ',
         category: 'Fasting',
-        question: 'Is it necessary to make a verbal intention to fast every night of Ramadan, or is a single intention at the start of the month sufficient?',
-        detailedAnswer: '<p>In the Hanafi, Shafi, and Hanbali schools, it is required to make an intention for each day of Ramadan. This is because each day is considered a separate unit of worship. The intention does not need to be spoken aloud; simply waking up for Suhoor (the pre-dawn meal) with the awareness that one is fasting constitutes a valid intention.</p><p>The Maliki school holds that a single intention made on the first night of Ramadan is sufficient for the entire month, provided the fast is not interrupted by travel or illness, in which case a new intention must be made when resuming.</p>',
-        references: ['Al-Fatawa al-Hindiyyah', 'Al-Majmu by Imam al-Nawawi'],
+        question: 'کیا رمضان کے ہر روزے کے لیے ہر رات زبان سے نیت کرنا ضروری ہے، یا پورے مہینے کے آغاز میں ایک ہی نیت کافی ہے؟',
+        detailedAnswer: '<p>احناف، شوافع اور حنابلہ کے نزدیک رمضان کے ہر روزے کے لیے الگ نیت کرنا ضروری ہے، کیونکہ ہر دن کا روزہ ایک الگ عبادت ہے۔ نیت کے لیے زبان سے الفاظ ادا کرنا شرط نہیں ہے، بلکہ سحری کے وقت اس ارادے کے ساتھ اٹھنا کہ روزہ رکھنا ہے، خود ایک معتبر نیت ہے۔</p><p>مالکیہ کا موقف یہ ہے کہ رمضان کی پہلی رات پورے مہینے کے لیے کی جانے والی ایک نیت ہی کافی ہے، بشرطیکہ سفر یا بیماری کی وجہ سے روزے منقطع نہ ہوئے ہوں۔ اگر روزے منقطع ہو جائیں تو دوبارہ شروع کرتے وقت نئی نیت کرنا ضروری ہو گا۔</p>',
+        references: ['الفتاویٰ الہندیہ', 'المجموع شرح المہذب از امام النووی'],
         viewCount: 75
       },
       {
-        title: 'Zakat on Personal Assets and Investment Portfolios',
+        title: 'ذاتی اثاثوں اور سرمایہ کاری کے پورٹ فولیو پر زکوٰۃ کا حساب',
         category: 'Zakat',
-        question: 'How does a business professional calculate Zakat on long-term stock investments and retirement accounts?',
-        detailedAnswer: '<p>Zakat is calculated at a rate of 2.5% on wealth that exceeds the Nisab threshold and has been held for one lunar year. For investment stocks: if they are held for trading purposes (short term), Zakat is calculated on their full current market value. If they are held as long-term dividend-yielding investments, Zakat is due on the liquid assets of the company (excluding fixed assets like buildings and machinery), which scholars estimate to be around 25-30% of the market value of the shares.</p><p>For retirement accounts (like 401k or pension plans): Zakat is calculated on the current withdrawable balance (value minus penalty and tax), provided the funds are fully vested under the owner\'s control.</p>',
-        references: ['Fatawa Ali al-Tantawi', 'Fiqh al-Zakah by Dr. Yusuf al-Qaradawi'],
+        question: 'ایک کاروباری پیشہ ور طویل مدتی اسٹاک سرمایہ کاری اور ریٹائرمنٹ اکاؤنٹس پر زکوٰۃ کا حساب کیسے لگائے؟',
+        detailedAnswer: '<p>زکوٰۃ ان اثاثوں پر 2.5 فیصد کی شرح سے فرض ہوتی ہے جو نصاب کو پہنچ چکے ہوں اور ان پر ایک قمری سال گزر چکا ہو۔ سرمایہ کاری کے حصص (اسٹاک) کے لیے: اگر وہ قلیل مدتی تجارت کی نیت سے خریدے گئے ہیں، تو زکوٰۃ ان کی موجودہ مارکیٹ ویلیو پر ادا کی جائے گی۔ اگر وہ طویل مدتی منافع کے لیے رکھے گئے ہیں، تو کمپنی کے نقد اور قابلِ زکوٰۃ اثاثوں پر زکوٰۃ فرض ہو گی (عمارتوں اور مشینری جیسے فکسڈ اثاثوں کو چھوڑ کر)، جس کا اندازہ علماء شیئرز کی مارکیٹ ویلیو کا 25 سے 30 فیصد لگاتے ہیں۔</p><p>ریٹائرمنٹ اکاؤنٹس کے لیے: زکوٰۃ اس رقم پر فرض ہو گی جو اس وقت نکلوائی جا سکتی ہو (یعنی ٹیکس اور جرمانہ منہا کرنے کے بعد جو رقم ہاتھ میں آ سکے)، بشرطیکہ وہ فنڈز مالک کے مکمل تصرف میں ہوں۔</p>',
+        references: ['فتاویٰ علی الطنطاوی', 'فقہ الزکوٰۃ از ڈاکٹر یوسف القرضاوی'],
         viewCount: 142
       }
     ]);
@@ -148,19 +151,19 @@ const seedDatabase = async () => {
     console.log('Seeding Publications...');
     await Publication.create([
       {
-        title: 'A Commentary on classical Shariah Rulings',
-        description: 'A comprehensive study guide explaining classical fiqh principles applied to contemporary social issues.',
+        title: 'کلاسیکی شریعہ احکام پر ایک تبصرہ',
+        description: 'ایک جامع مطالعاتی گائیڈ جو معاصر سماجی مسائل پر لاگو کلاسیکی فقہی اصولوں کی وضاحت کرتی ہے۔',
         category: 'Fiqh',
-        language: 'English',
-        author: 'Dr. Islamic Scholar',
+        language: 'Urdu',
+        author: 'ڈاکٹر اسلامی اسکالر',
         googleDriveLink: 'https://drive.google.com/drive/folders/dummy-link-commentary'
       },
       {
-        title: 'Daily Masnoon Supplications & Etiquettes',
-        description: 'A collection of authentic daily duas compiled directly from Sahih Bukhari and Sahih Muslim.',
+        title: 'روزمرہ کی مسنون دعائیں اور آداب',
+        description: 'صحیح بخاری اور صحیح مسلم سے براہِ راست جمع کی گئی مستند مسنون دعاؤں کا مجموعہ۔',
         category: 'Hadith',
-        language: 'English',
-        author: 'Dr. Islamic Scholar',
+        language: 'Urdu',
+        author: 'ڈاکٹر اسلامی اسکالر',
         googleDriveLink: 'https://drive.google.com/drive/folders/dummy-link-duas'
       }
     ]);
@@ -169,15 +172,15 @@ const seedDatabase = async () => {
     console.log('Seeding Lectures...');
     await Lecture.create([
       {
-        title: 'Maintaining Faith in the Modern Era',
-        description: 'A powerful lecture on addressing intellectual challenges and strengthening spiritual connection in today\'s society.',
+        title: 'جدید دور میں ایمان کی حفاظت',
+        description: 'آج کے معاشرے میں فکری چیلنجز کا سامنا کرنے اور روحانی تعلق کو مضبوط بنانے پر ایک اہم اور فکر انگیز بیان۔',
         category: 'YouTube Videos',
         videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', // Dummy video link
         thumbnail: 'https://images.unsplash.com/photo-1447069387593-a5de0862481e?auto=format&fit=crop&q=80&w=600'
       },
       {
-        title: 'Building a Strong Muslim Family Structure',
-        description: 'Audio recording of the Friday sermon (Khutbah) highlighting domestic harmony and children\'s education.',
+        title: 'مستحکم مسلم خاندانی نظام کی تعمیر',
+        description: 'خطبہ جمعہ کی آڈیو ریکارڈنگ جس میں گھریلو ہم آہنگی اور بچوں کی تربیت پر روشنی ڈالی گئی ہے۔',
         category: 'Audio Lectures',
         videoUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', // Dummy audio link
         thumbnail: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&q=80&w=600'
@@ -188,17 +191,17 @@ const seedDatabase = async () => {
     console.log('Seeding Events...');
     await Event.create([
       {
-        title: 'Annual Shariah & Finance Symposium',
-        description: 'A full-day workshop covering the principles of halal investments, mortgages, and business contracts.',
+        title: 'سالانہ شریعہ اینڈ فنانس سمپوزیم',
+        description: 'حلال سرمایہ کاری، ہوم فنانسنگ، اور کاروباری معاہدوں کے اصولوں پر مشتمل ایک روزہ ورکشاپ۔',
         eventDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // In 30 days
-        location: 'Islamic Community Hall, Central Hall Room A',
+        location: 'اسلامک کمیونٹی ہال، سینٹرل ہال روم اے',
         posterImage: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600'
       },
       {
-        title: 'Weekly Hadith & Heart-Soothing Circle',
-        description: 'Every Saturday evening following Maghrib prayer, reading and reflecting on Riyadh-us-Saliheen.',
+        title: 'ہفتہ وار درسِ حدیث اور تزکیہ نفس کی مجلس',
+        description: 'ہر ہفتے بعد نمازِ مغرب ریاض الصالحین کا درس اور علمی و فکری گفتگو۔',
         eventDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // In 7 days
-        location: 'Main Prayer Hall, Masjid Al-Noor',
+        location: 'مین ہال، مسجد النور',
         posterImage: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&q=80&w=600'
       }
     ]);
@@ -207,14 +210,14 @@ const seedDatabase = async () => {
     console.log('Seeding Questions...');
     await Question.create([
       {
-        fullName: 'Ahmad Khan',
+        fullName: 'احمد خان',
         email: 'ahmad@example.com',
         phoneNumber: '+923001234567',
         category: 'Business',
-        questionTitle: 'Ruling on Dropshipping in Islamic Finance',
-        detailedQuestion: 'Is it permissible to run a dropshipping business where I sell products that I do not physically possess at the time of transaction?',
+        questionTitle: 'اسلامی مالیات میں ڈراپ شپنگ کا حکم',
+        detailedQuestion: 'کیا ایسے ڈراپ شپنگ کاروبار کو چلانا جائز ہے جہاں میں ان مصنوعات کو فروخت کرتا ہوں جو سودے کے وقت میرے قبضے میں نہیں ہوتیں؟',
         status: 'answered',
-        answerContent: '<p>Dropshipping is permissible under Islamic jurisprudence provided the contract is structured as a Salam transaction (forward sale) or as an agency (Wakalah) agreement. In a standard Salam contract, the seller must specify all product specifications, receive the full payment upfront, and guarantee delivery of the item. Alternatively, acting as an authorized agent (Wakeel) for the supplier is also fully compliant.</p>',
+        answerContent: '<p>اسلامی فقہ کے تحت ڈراپ شپنگ جائز ہے بشرطیکہ اس کی ساخت بیعِ سلم (پیشگی فروخت) یا وکالت کے معاہدے کے مطابق ہو۔ بیعِ سلم کے باقاعدہ معاہدے میں، بیچنے والے کے لیے ضروری ہے کہ وہ مصنوعات کی تمام تفصیلات واضح کرے، مکمل ادائیگی پیشگی وصول کرے، اور مصنوعات کی فراہمی کی ضمانت دے۔ متبادل کے طور پر، سپلائر کے لیے بطور مجاز وکیل (ایجنٹ) کام کرنا بھی مکمل طور پر شریعت کے مطابق ہے۔</p>',
         isPublic: true,
         videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
         answeredAt: new Date()

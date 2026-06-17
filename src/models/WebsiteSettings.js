@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 
 const websiteSettingsSchema = new mongoose.Schema({
+  language: { type: String, default: 'English', enum: ['English', 'Urdu'] },
+  englishFont: { type: String, default: 'Inter' },
+  urduFont: { type: String, default: 'Noto Nastaliq Urdu' },
   scholarInfo: {
     fullName: { type: String, default: 'Dr. Islamic Scholar' },
     title: { type: String, default: 'Mufti & Professor of Islamic Law' },

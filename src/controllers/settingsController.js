@@ -15,6 +15,9 @@ export const getSettings = async (req, res) => {
 
     if (!settings) {
       settings = new WebsiteSettings({
+        language: 'English',
+        englishFont: 'Inter',
+        urduFont: 'Noto Nastaliq Urdu',
         scholarInfo: {
           fullName: 'Dr. Islamic Scholar',
           title: 'Mufti & Professor of Islamic Jurisprudence',
@@ -97,6 +100,9 @@ export const updateSettings = async (req, res) => {
     if (req.body.socialLinks) settings.socialLinks = { ...settings.socialLinks, ...req.body.socialLinks };
     if (req.body.homepageSettings) settings.homepageSettings = { ...settings.homepageSettings, ...req.body.homepageSettings };
     if (req.body.seoSettings) settings.seoSettings = { ...settings.seoSettings, ...req.body.seoSettings };
+    if (req.body.language) settings.language = req.body.language;
+    if (req.body.englishFont) settings.englishFont = req.body.englishFont;
+    if (req.body.urduFont) settings.urduFont = req.body.urduFont;
 
     const updatedSettings = await settings.save();
     res.json(updatedSettings);
