@@ -10,9 +10,9 @@ const generateSlug = (title) => {
     .replace(/^-+|-+$/g, ''); // remove leading/trailing dashes
 };
 
-// @desc    Get all articles with search, category filtering & pagination
-// @route   GET /api/articles
-// @access  Public
+// Get all articles with search, category filtering & pagination
+// GET /api/articles
+// Public
 export const getArticles = async (req, res) => {
   try {
     const pageSize = parseInt(req.query.limit) || 6;
@@ -96,8 +96,15 @@ try {
       });
     }
 
-const featuredImage = req.files?.thumbnail?.[0]?.path;
-const pdfUrl = req.files?.pdf?.[0]?.path;
+const featuredImage = {
+  url: req.files?.thumbnail?.[0]?.path,
+  public_id: req.files?.thumbnail?.[0]?.filename,
+};
+
+const pdf = {
+  url: req.files?.pdf?.[0]?.path,
+  public_id: req.files?.pdf?.[0]?.filename,
+};
 
 
     let baseSlug = generateSlug(title);
@@ -119,7 +126,7 @@ const pdfUrl = req.files?.pdf?.[0]?.path;
       tags: tags ? tags.split(',').map(tag => tag.trim()) : [],
       references: references ? references.split(',').map(ref => ref.trim()): [],
       featuredImage,
-      pdfUrl,
+      pdf,
       publishDate: publishDate || Date.now(),
 
 

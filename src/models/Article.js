@@ -43,16 +43,29 @@ const articleSchema = new mongoose.Schema({
   }],
 
   // Cloudinary Image URL
-  featuredImage: {
+   // Cloudinary Image URL
+ featuredImage: {
+  url: {
     type: String,
     required: true,
   },
+  public_id: {
+    type: String,
+    required: true,
+  },
+},
+// Cloudinary Pdf URL
 
-  // Cloudinary PDF URL
-  pdfUrl: {
+pdf: {
+  url: {
     type: String,
     required: true,
   },
+  public_id: {
+    type: String,
+    required: true,
+  },
+},
 
   references: [{
     type: String,
