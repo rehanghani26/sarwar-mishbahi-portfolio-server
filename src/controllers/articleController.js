@@ -1,4 +1,6 @@
 import Article from '../models/Article.js';
+import { buildQuery } from '../utils/buildQuery.js';
+import { paginate } from '../utils/pagination.js';
 
 // Helper to generate slug
 const generateSlug = (title) => {
@@ -17,68 +19,26 @@ export const getArticles = async (req, res) => {
   try {
     const pageSize = parseInt(req.query.limit) || 6;
     const page = parseInt(req.query.page) || 1;
-    const category = req.query.category || '';
-    const search = req.query.search || '';
+  
 
-    const query = {};
+    const { category = '', search = '' } = req.query;
+    const query = buildQuery({category,search})
 
-    if (category) {
-      query.category = category;
-    }
 
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { summary: { $regex: search, $options: 'i' } },
-        { fullContent: { $regex: search, $options: 'i' } }
-      ];
-    }
-
-    const count = await Article.countDocuments(query);
-    const articles = await Article.find(query)
-      .sort({ publishDate: -1 })
-      .limit(pageSize)
-      .skip(pageSize * (page - 1));
+    const response= await paginate({model:Article,page,pageSize,query,sort:{publishDate: -1 }})
 
     res.json({
-      articles,
-      page,
-      pages: Math.ceil(count / pageSize),
-      total: count
-    });
+    articles: response.data,
+    page: response.page,
+    pages: response.pages,
+    total: response.total
+});
+   
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
 
-// @desc    Get article by slug
-// @route   GET /api/articles/slug/:slug
-// @access  Public
-export const getArticleBySlug = async (req, res) => {
-  try {
-    const article = await Article.findOne({ slug: req.params.slug });
-
-    if (article) {
-      // Increment view count
-      article.viewCount += 1;
-      await article.save();
-
-      // Find related articles (same category, excluding this one)
-      const related = await Article.find({
-        category: article.category,
-        _id: { $ne: article._id }
-      })
-        .limit(3)
-        .select('title slug featuredImage category publishDate');
-
-      res.json({ article, related });
-    } else {
-      res.status(404).json({ message: 'Article not found' });
-    }
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
 
 //   Create new article
 //   POST /api/articles
@@ -150,6 +110,40 @@ const pdf = {
 
 
 
+};
+
+
+
+
+
+
+// Get article by slug
+// @route   GET /api/articles/slug/:slug
+// @access  Public
+export const getArticleBySlug = async (req, res) => {
+  try {
+    const article = await Article.findOne({ slug: req.params.slug });
+
+    if (article) {
+      // Increment view count
+      article.viewCount += 1;
+      await article.save();
+
+      // Find related articles (same category, excluding this one)
+      const related = await Article.find({
+        category: article.category,
+        _id: { $ne: article._id }
+      })
+        .limit(3)
+        .select('title slug featuredImage category publishDate');
+
+      res.json({ article, related });
+    } else {
+      res.status(404).json({ message: 'Article not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
 // @desc    Update article
