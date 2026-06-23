@@ -80,17 +80,28 @@ export const getArticleBySlug = async (req, res) => {
   }
 };
 
-// @desc    Create new article
-// @route   POST /api/articles
-// @access  Private (Admin)
+//   Create new article
+//   POST /api/articles
+//   Private (Admin)
 export const createArticle = async (req, res) => {
-  const { title, summary, category, tags, featuredImage, fullContent, references, publishDate } = req.body;
 
-  try {
+try {
+ const { title, summary, category, tags, references, publishDate} = req.body;
+
+     // Required fields
+    if (!title || !summary || !category) {
+      return res.status(400).json({
+        success: false,
+        message: 'Title, summary and category are required',
+      });
+    }
+
+const featuredImage = req.files?.thumbnail?.[0]?.path;
+const pdfUrl = req.files?.pdf?.[0]?.path;
+
+
     let baseSlug = generateSlug(title);
     if (!baseSlug) baseSlug = 'article-' + Date.now();
-    
-    // Ensure slug is unique
     let slug = baseSlug;
     let exists = await Article.findOne({ slug });
     let count = 1;
@@ -102,21 +113,36 @@ export const createArticle = async (req, res) => {
 
     const article = new Article({
       title,
-      slug,
       summary,
+      slug,
       category,
-      tags: tags || [],
-      featuredImage: featuredImage || '',
-      fullContent,
-      references: references || [],
-      publishDate: publishDate || Date.now()
-    });
+      tags: tags ? tags.split(',').map(tag => tag.trim()) : [],
+      references: references ? references.split(',').map(ref => ref.trim()): [],
+      featuredImage,
+      pdfUrl,
+      publishDate: publishDate || Date.now(),
+
+
+
+    })
 
     const createdArticle = await article.save();
-    res.status(201).json(createdArticle);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
+       return res.status(201).json({
+      success: true,
+      createdArticle,
+    });
+    
+  
+} catch (error) {
+  res.status(500).json({
+    success: false,
+    message: error.message,
+  });
+}
+
+
+
+
 };
 
 // @desc    Update article

@@ -12,6 +12,7 @@ const generateToken = (id) => {
 // @access  Public
 export const loginAdmin = async (req, res) => {
   const { username, password } = req.body;
+  console.log(username,password)
 
   try {
     const admin = await Admin.findOne({ username });

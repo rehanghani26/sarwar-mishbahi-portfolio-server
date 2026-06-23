@@ -7,12 +7,25 @@ import {
   deleteArticle
 } from '../controllers/articleController.js';
 import protect from '../middleware/authMiddleware.js';
+import upload from '../middleware/upload.js';
+import { uploadErrorHandler } from '../middleware/uploadErrorHandler.js';
 
 const router = express.Router();
 
 router.route('/')
   .get(getArticles)
-  .post(protect, createArticle);
+  .post(protect,
+      (req, res, next) => {
+      req.folder = 'articles';
+      next();
+    },
+    upload.fields(
+    [
+      {name:'thumbnail',maxCount:1},
+      {name:'pdf',maxCount:1}
+    ]),
+    uploadErrorHandler,
+     createArticle);
 
 router.route('/slug/:slug')
   .get(getArticleBySlug);
