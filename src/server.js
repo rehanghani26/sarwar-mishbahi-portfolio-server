@@ -37,8 +37,9 @@ app.use('/api/upload',uploadRoutes)
 app.use('/api/auth', authRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/fatwas', fatwaRoutes);
-app.use('/api/questions', questionRoutes);
+
 app.use('/api/publications', publicationRoutes);
+app.use('/api/questions', questionRoutes);
 app.use('/api/lectures', lectureRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/contacts', contactRoutes);

@@ -1,5 +1,8 @@
 import Fatwa from '../models/Fatwa.js';
-
+import { generateSlug } from '../middleware/generateSlug.js';
+import { buildQuery } from '../utils/buildQuery.js';
+import { paginate } from '../utils/pagination.js';
+import cloudinary from '../config/cloudinary.js';
 // @desc    Get all fatwas with search and category filter
 // @route   GET /api/fatwas
 // @access  Public
@@ -7,132 +10,301 @@ export const getFatwas = async (req, res) => {
   try {
     const pageSize = parseInt(req.query.limit) || 6;
     const page = parseInt(req.query.page) || 1;
-    const category = req.query.category || '';
-    const search = req.query.search || '';
 
-    const query = {};
+    const { category = '', search = '' } = req.query;
 
-    if (category) {
-      query.category = category;
-    }
+    const query = buildQuery({
+      category,
+      search,
+    });
 
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { question: { $regex: search, $options: 'i' } },
-        { detailedAnswer: { $regex: search, $options: 'i' } }
-      ];
-    }
-
-    const count = await Fatwa.countDocuments(query);
-    const fatwas = await Fatwa.find(query)
-      .sort({ publishDate: -1 })
-      .limit(pageSize)
-      .skip(pageSize * (page - 1));
+    const response = await paginate({
+      model: Fatwa,
+      page,
+      pageSize,
+      query,
+      sort: { publishDate: -1 },
+    });
 
     res.json({
-      fatwas,
-      page,
-      pages: Math.ceil(count / pageSize),
-      total: count
+      fatwas: response.data,
+      page: response.page,
+      pages: response.pages,
+      total: response.total,
     });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
-// @desc    Get fatwa by ID
-// @route   GET /api/fatwas/:id
-// @access  Public
-export const getFatwaById = async (req, res) => {
-  try {
-    const fatwa = await Fatwa.findById(req.params.id);
 
-    if (fatwa) {
-      // Increment view count
-      fatwa.viewCount += 1;
-      await fatwa.save();
-
-      // Find related fatwas (same category, excluding this one)
-      const related = await Fatwa.find({
-        category: fatwa.category,
-        _id: { $ne: fatwa._id }
-      })
-        .limit(3)
-        .select('title category publishDate');
-
-      res.json({ fatwa, related });
-    } else {
-      res.status(404).json({ message: 'Fatwa not found' });
-    }
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// @desc    Create new fatwa
-// @route   POST /api/fatwas
-// @access  Private (Admin)
+//  Create new fatwa
+//  POST /api/fatwas
+//  Private (Admin)
 export const createFatwa = async (req, res) => {
-  const { title, category, question, detailedAnswer, references, publishDate } = req.body;
-
   try {
-    const fatwa = new Fatwa({
+    const {
       title,
       category,
       question,
-      detailedAnswer,
-      references: references || [],
-      publishDate: publishDate || Date.now()
+      summary,
+      tags,
+      references,
+      publishDate,
+    } = req.body;
+
+    // Required fields
+    if (!title || !category || !question || !summary) {
+      return res.status(400).json({
+        success: false,
+        message: "Title, category, question and summary are required",
+      });
+    }
+
+    const pdf = {
+      url: req.files?.pdf?.[0]?.path,
+      public_id: req.files?.pdf?.[0]?.filename,
+    };
+
+    let baseSlug = generateSlug(title);
+
+    if (!baseSlug) {
+      baseSlug = "fatwa-" + Date.now();
+    }
+
+    let slug = baseSlug;
+    let exists = await Fatwa.findOne({ slug });
+    let count = 1;
+
+    while (exists) {
+      slug = `${baseSlug}-${count}`;
+      exists = await Fatwa.findOne({ slug });
+      count++;
+    }
+
+    const fatwa = new Fatwa({
+      title,
+      slug,
+      category,
+      question,
+      summary,
+      pdf,
+      tags: tags
+        ? tags.split(",").map(tag => tag.trim())
+        : [],
+      references: references
+        ? references.split(",").map(ref => ref.trim())
+        : [],
+      publishDate: publishDate || Date.now(),
     });
 
     const createdFatwa = await fatwa.save();
-    res.status(201).json(createdFatwa);
+
+    return res.status(201).json({
+      success: true,
+      createdFatwa,
+    });
+
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
-// @desc    Update fatwa
-// @route   PUT /api/fatwas/:id
-// @access  Private (Admin)
-export const updateFatwa = async (req, res) => {
-  const { title, category, question, detailedAnswer, references, publishDate } = req.body;
 
+
+
+// Get fatwa by slug
+// GET /api/fatwas/:slug
+//  Public
+export const getFatwaBySlug = async (req, res) => {
+  try {
+    const fatwa = await Fatwa.findOne({
+      slug: req.params.slug,
+    });
+
+    if (!fatwa) {
+      return res.status(404).json({
+        success: false,
+        message: "Fatwa not found",
+      });
+    }
+
+    // Increment view count
+    fatwa.viewCount += 1;
+    await fatwa.save();
+
+    // Related fatwas
+    const related = await Fatwa.find({
+      category: fatwa.category,
+      _id: { $ne: fatwa._id },
+    })
+      .limit(3)
+      .select(
+        "title slug question summary category publishDate viewCount"
+      );
+
+    return res.status(200).json({
+      success: true,
+      fatwa,
+      related,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+// Update fatwa
+// PUT /api/fatwas/:id
+// Private (Admin)
+export const updateFatwa = async (req, res) => {
   try {
     const fatwa = await Fatwa.findById(req.params.id);
 
-    if (fatwa) {
-      fatwa.title = title !== undefined ? title : fatwa.title;
-      fatwa.category = category !== undefined ? category : fatwa.category;
-      fatwa.question = question !== undefined ? question : fatwa.question;
-      fatwa.detailedAnswer = detailedAnswer !== undefined ? detailedAnswer : fatwa.detailedAnswer;
-      fatwa.references = references !== undefined ? references : fatwa.references;
-      fatwa.publishDate = publishDate !== undefined ? publishDate : fatwa.publishDate;
-
-      const updatedFatwa = await fatwa.save();
-      res.json(updatedFatwa);
-    } else {
-      res.status(404).json({ message: 'Fatwa not found' });
+    if (!fatwa) {
+      return res.status(404).json({
+        success: false,
+        message: "Fatwa not found",
+      });
     }
+
+    const {
+      title,
+      category,
+      question,
+      summary,
+      tags,
+      references,
+      publishDate,
+    } = req.body;
+
+    const oldTitle = fatwa.title;
+
+    // Update basic fields
+    if (title) fatwa.title = title;
+    if (category) fatwa.category = category;
+    if (question) fatwa.question = question;
+    if (summary) fatwa.summary = summary;
+    if (publishDate) fatwa.publishDate = publishDate;
+
+    // Update tags
+    if (tags) {
+      fatwa.tags = tags
+        .split(",")
+        .map(tag => tag.trim())
+        .filter(Boolean);
+    }
+
+    // Update references
+    if (references) {
+      fatwa.references = references
+        .split(",")
+        .map(ref => ref.trim())
+        .filter(Boolean);
+    }
+
+    // Update slug if title changed
+    if (title && title !== oldTitle) {
+      let baseSlug = generateSlug(title);
+      let slug = baseSlug;
+
+      let exists = await Fatwa.findOne({
+        slug,
+        _id: { $ne: fatwa._id },
+      });
+
+      let count = 1;
+
+      while (exists) {
+        slug = `${baseSlug}-${count}`;
+
+        exists = await Fatwa.findOne({
+          slug,
+          _id: { $ne: fatwa._id },
+        });
+
+        count++;
+      }
+
+      fatwa.slug = slug;
+    }
+
+    // Update PDF
+    if (req.files?.pdf?.[0]) {
+
+      // Delete old PDF
+      if (fatwa.pdf?.public_id) {
+        await cloudinary.uploader.destroy(
+          fatwa.pdf.public_id,
+          { resource_type: "raw" }
+        );
+      }
+
+      // Save new PDF
+      fatwa.pdf = {
+        url: req.files.pdf[0].path,
+        public_id: req.files.pdf[0].filename,
+      };
+    }
+
+    const updatedFatwa = await fatwa.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Fatwa updated successfully",
+      fatwa: updatedFatwa,
+    });
+
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
-
-// @desc    Delete fatwa
-// @route   DELETE /api/fatwas/:id
-// @access  Private (Admin)
+// Delete fatwa
+// DELETE /api/fatwas/:id
+// Private (Admin)
 export const deleteFatwa = async (req, res) => {
   try {
-    const result = await Fatwa.deleteOne({ _id: req.params.id });
+    const fatwa = await Fatwa.findById(req.params.id);
 
-    if (result.deletedCount > 0) {
-      res.json({ message: 'Fatwa removed' });
-    } else {
-      res.status(404).json({ message: 'Fatwa not found' });
+    if (!fatwa) {
+      return res.status(404).json({
+        success: false,
+        message: "Fatwa not found",
+      });
     }
+
+    // Delete PDF from Cloudinary
+    if (fatwa.pdf?.public_id) {
+      await cloudinary.uploader.destroy(
+        fatwa.pdf.public_id,
+        { resource_type: "raw" }
+      );
+    }
+
+    await fatwa.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message: "Fatwa removed successfully",
+    });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };

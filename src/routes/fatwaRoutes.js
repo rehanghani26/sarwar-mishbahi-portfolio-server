@@ -1,22 +1,37 @@
 import express from 'express';
 import {
   getFatwas,
-  getFatwaById,
+  getFatwaBySlug,
   createFatwa,
   updateFatwa,
   deleteFatwa
 } from '../controllers/fatwaController.js';
 import protect from '../middleware/authMiddleware.js';
+import { setFolder } from '../middleware/setFolder.js';
+import upload from '../middleware/upload.js';
+import { uploadErrorHandler } from '../middleware/uploadErrorHandler.js';
 
 const router = express.Router();
 
 router.route('/')
   .get(getFatwas)
-  .post(protect, createFatwa);
+  .post(protect,setFolder("fatwas"), upload.fields(
+      [
+        {name:'pdf',maxCount:1}
+      ]),
+      uploadErrorHandler,
+      createFatwa);
+
+router.route('/slug/:slug')
+  .get(getFatwaBySlug);
 
 router.route('/:id')
-  .get(getFatwaById)
-  .put(protect, updateFatwa)
+  .put(protect, setFolder("fatwas"),
+  upload.fields(
+      [
+        {name:'pdf',maxCount:1}
+      ]),
+      uploadErrorHandler,updateFatwa)
   .delete(protect, deleteFatwa);
 
 export default router;

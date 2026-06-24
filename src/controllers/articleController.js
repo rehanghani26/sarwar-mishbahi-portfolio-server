@@ -2,15 +2,9 @@ import Article from '../models/Article.js';
 import { buildQuery } from '../utils/buildQuery.js';
 import { paginate } from '../utils/pagination.js';
 import cloudinary from '../config/cloudinary.js';
+import { generateSlug } from '../middleware/generateSlug.js';
 // Helper to generate slug
-const generateSlug = (title) => {
-  return title
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, '') // remove non-alphanumeric except spaces and dashes
-    .replace(/[\s_-]+/g, '-') // replace spaces with a single dash
-    .replace(/^-+|-+$/g, ''); // remove leading/trailing dashes
-};
+
 
 // Get all articles with search, category filtering & pagination
 // GET /api/articles

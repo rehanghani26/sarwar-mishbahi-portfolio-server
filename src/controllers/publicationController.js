@@ -1,4 +1,5 @@
 import Publication from '../models/Publication.js';
+import { generateSlug } from '../middleware/generateSlug.js';
 
 // @desc    Get all publications with search and filters
 // @route   GET /api/publications
@@ -32,24 +33,91 @@ export const getPublications = async (req, res) => {
 // @desc    Create new publication
 // @route   POST /api/publications
 // @access  Private (Admin)
-export const createPublication = async (req, res) => {
-  const { title, description, category, language, author, publicationDate, googleDriveLink } = req.body;
-
+export const createBook = async (req, res) => {
   try {
-    const publication = new Publication({
+    const {
       title,
-      description,
+      summary,
       category,
-      language: language || 'English',
       author,
-      publicationDate: publicationDate || Date.now(),
-      googleDriveLink
+      language,
+      pageCount,
+      tags,
+      references,
+      publishDate,
+    } = req.body;
+
+    // Required fields
+    if (!title || !summary || !category) {
+      return res.status(400).json({
+        success: false,
+        message: "Title, summary and category are required",
+      });
+    }
+
+    const coverImage = {
+      url: req.files?.coverImage?.[0]?.path,
+      public_id: req.files?.coverImage?.[0]?.filename,
+    };
+
+    const pdf = {
+      url: req.files?.pdf?.[0]?.path,
+      public_id: req.files?.pdf?.[0]?.filename,
+    };
+
+    let baseSlug = generateSlug(title);
+
+    if (!baseSlug) {
+      baseSlug = "book-" + Date.now();
+    }
+
+    let slug = baseSlug;
+    let exists = await Book.findOne({ slug });
+
+    let count = 1;
+
+    while (exists) {
+      slug = `${baseSlug}-${count}`;
+      exists = await Book.findOne({ slug });
+      count++;
+    }
+
+    const book = new Book({
+      title,
+      slug,
+      summary,
+      category,
+
+      author: author || "مفتی فیضان سرور مصباحی",
+      language: language || "اردو",
+      pageCount,
+
+      tags: tags
+        ? tags.split(",").map(tag => tag.trim())
+        : [],
+
+      references: references
+        ? references.split(",").map(ref => ref.trim())
+        : [],
+
+      coverImage,
+      pdf,
+
+      publishDate: publishDate || Date.now(),
     });
 
-    const createdPublication = await publication.save();
-    res.status(201).json(createdPublication);
+    const createdBook = await book.save();
+
+    return res.status(201).json({
+      success: true,
+      createdBook,
+    });
+
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
