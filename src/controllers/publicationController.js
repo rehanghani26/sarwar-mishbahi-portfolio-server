@@ -1,38 +1,80 @@
 import Publication from '../models/Publication.js';
 import { generateSlug } from '../middleware/generateSlug.js';
-
+import Book from '../models/Publication.js';
+import { buildQuery } from '../utils/buildQuery.js';
+import { paginate } from '../utils/pagination.js';
+import cloudinary from '../config/cloudinary.js';
 // @desc    Get all publications with search and filters
 // @route   GET /api/publications
 // @access  Public
-export const getPublications = async (req, res) => {
+export const getBooks = async (req, res) => {
   try {
-    const category = req.query.category || '';
-    const search = req.query.search || '';
+    const pageSize = parseInt(req.query.limit) || 6;
+    const page = parseInt(req.query.page) || 1;
 
-    const query = {};
+    const { category = '', search = '' } = req.query;
 
-    if (category) {
-      query.category = category;
-    }
+    const query = buildQuery({
+      category,
+      search,
+    });
 
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { author: { $regex: search, $options: 'i' } }
-      ];
-    }
+    const response = await paginate({
+      model: Book,
+      page,
+      pageSize,
+      query,
+      sort: { publishDate: -1 },
+    });
 
-    const publications = await Publication.find(query).sort({ publicationDate: -1 });
-    res.json(publications);
+    res.json({
+      books: response.data,
+      page: response.page,
+      pages: response.pages,
+      total: response.total,
+    });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
+
+export const getBookBySlug = async (req, res) => {
+  try {
+    const book = await Book.findOne({
+      slug: req.params.slug,
+    });
+
+    if (!book) {
+      return res.status(404).json({
+        success: false,
+        message: "Book not found",
+      });
+    }
+
+    // Increment view count
+    book.viewCount += 1;
+    await book.save();
+
+    return res.status(200).json({
+      success: true,
+      book,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 // @desc    Create new publication
 // @route   POST /api/publications
 // @access  Private (Admin)
+
 export const createBook = async (req, res) => {
   try {
     const {
@@ -40,7 +82,7 @@ export const createBook = async (req, res) => {
       summary,
       category,
       author,
-      language,
+      blanguage,
       pageCount,
       tags,
       references,
@@ -89,7 +131,7 @@ export const createBook = async (req, res) => {
       category,
 
       author: author || "مفتی فیضان سرور مصباحی",
-      language: language || "اردو",
+      blanguage: blanguage || "ur",
       pageCount,
 
       tags: tags
@@ -124,44 +166,175 @@ export const createBook = async (req, res) => {
 // @desc    Update publication
 // @route   PUT /api/publications/:id
 // @access  Private (Admin)
-export const updatePublication = async (req, res) => {
-  const { title, description, category, language, author, publicationDate, googleDriveLink } = req.body;
-
+export const updateBook = async (req, res) => {
   try {
-    const publication = await Publication.findById(req.params.id);
+    const book = await Book.findById(req.params.id);
 
-    if (publication) {
-      publication.title = title !== undefined ? title : publication.title;
-      publication.description = description !== undefined ? description : publication.description;
-      publication.category = category !== undefined ? category : publication.category;
-      publication.language = language !== undefined ? language : publication.language;
-      publication.author = author !== undefined ? author : publication.author;
-      publication.publicationDate = publicationDate !== undefined ? publicationDate : publication.publicationDate;
-      publication.googleDriveLink = googleDriveLink !== undefined ? googleDriveLink : publication.googleDriveLink;
-
-      const updatedPublication = await publication.save();
-      res.json(updatedPublication);
-    } else {
-      res.status(404).json({ message: 'Publication not found' });
+    if (!book) {
+      return res.status(404).json({
+        success: false,
+        message: "Book not found",
+      });
     }
+
+    const {
+      title,
+      summary,
+      category,
+      author,
+      blanguage,
+      pageCount,
+      tags,
+      references,
+      publishDate,
+      isPublished,
+    } = req.body;
+
+    const oldTitle = book.title;
+
+    // Update basic fields
+    if (title) book.title = title;
+    if (summary) book.summary = summary;
+    if (category) book.category = category;
+    if (author) book.author = author;
+    if (blanguage) book.blanguage = blanguage;
+    if (pageCount) book.pageCount = pageCount;
+    if (publishDate) book.publishDate = publishDate;
+
+    if (typeof isPublished !== "undefined") {
+      book.isPublished = isPublished;
+    }
+
+    // Update tags
+    if (tags) {
+      book.tags = tags
+        .split(",")
+        .map(tag => tag.trim())
+        .filter(Boolean);
+    }
+
+    // Update references
+    if (references) {
+      book.references = references
+        .split(",")
+        .map(ref => ref.trim())
+        .filter(Boolean);
+    }
+
+    // Update slug if title changed
+    if (title && title !== oldTitle) {
+      let baseSlug = generateSlug(title);
+      let slug = baseSlug;
+
+      let exists = await Book.findOne({
+        slug,
+        _id: { $ne: book._id },
+      });
+
+      let count = 1;
+
+      while (exists) {
+        slug = `${baseSlug}-${count}`;
+
+        exists = await Book.findOne({
+          slug,
+          _id: { $ne: book._id },
+        });
+
+        count++;
+      }
+
+      book.slug = slug;
+    }
+
+    // Update Cover Image
+    if (req.files?.coverImage?.[0]) {
+
+      if (book.coverImage?.public_id) {
+        await cloudinary.uploader.destroy(
+          book.coverImage.public_id
+        );
+      }
+
+      book.coverImage = {
+        url: req.files.coverImage[0].path,
+        public_id: req.files.coverImage[0].filename,
+      };
+    }
+
+    // Update PDF
+    if (req.files?.pdf?.[0]) {
+
+      if (book.pdf?.public_id) {
+        await cloudinary.uploader.destroy(
+          book.pdf.public_id,
+          { resource_type: "raw" }
+        );
+      }
+
+      book.pdf = {
+        url: req.files.pdf[0].path,
+        public_id: req.files.pdf[0].filename,
+      };
+    }
+
+    const updatedBook = await book.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Book updated successfully",
+      book: updatedBook,
+    });
+
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
 // @desc    Delete publication
 // @route   DELETE /api/publications/:id
 // @access  Private (Admin)
-export const deletePublication = async (req, res) => {
-  try {
-    const result = await Publication.deleteOne({ _id: req.params.id });
 
-    if (result.deletedCount > 0) {
-      res.json({ message: 'Publication removed' });
-    } else {
-      res.status(404).json({ message: 'Publication not found' });
+export const deleteBook = async (req, res) => {
+  try {
+    const book = await Book.findById(req.params.id);
+
+    if (!book) {
+      return res.status(404).json({
+        success: false,
+        message: "Book not found",
+      });
     }
+
+    // Delete cover image
+    if (book.coverImage?.public_id) {
+      await cloudinary.uploader.destroy(
+        book.coverImage.public_id
+      );
+    }
+
+    // Delete PDF
+    if (book.pdf?.public_id) {
+      await cloudinary.uploader.destroy(
+        book.pdf.public_id,
+        { resource_type: "raw" }
+      );
+    }
+
+    await book.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message: "Book removed successfully",
+    });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
