@@ -9,16 +9,14 @@ import {
 import protect from '../middleware/authMiddleware.js';
 import upload from '../middleware/upload.js';
 import { uploadErrorHandler } from '../middleware/uploadErrorHandler.js';
+import {setFolder} from '../middleware/setFolder.js'
 
 const router = express.Router();
 
 router.route('/')
   .get(getArticles)
   .post(protect,
-      (req, res, next) => {
-      req.folder = 'articles';
-      next();
-    },
+    setFolder("articles"),
     upload.fields(
     [
       {name:'thumbnail',maxCount:1},
@@ -31,7 +29,14 @@ router.route('/slug/:slug')
   .get(getArticleBySlug);
 
 router.route('/:id')
-  .put(protect, updateArticle)
+  .put(protect, 
+   setFolder("articles"),
+    
+    upload.fields(
+    [
+      {name:'thumbnail',maxCount:1},
+      {name:'pdf',maxCount:1}
+    ]),updateArticle)
   .delete(protect, deleteArticle);
 
 export default router;

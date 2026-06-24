@@ -1,7 +1,7 @@
 import Article from '../models/Article.js';
 import { buildQuery } from '../utils/buildQuery.js';
 import { paginate } from '../utils/pagination.js';
-
+import cloudinary from '../config/cloudinary.js';
 // Helper to generate slug
 const generateSlug = (title) => {
   return title
@@ -107,102 +107,213 @@ const pdf = {
   });
 }
 
-
-
-
 };
-
-
 
 
 
 
 // Get article by slug
-// @route   GET /api/articles/slug/:slug
-// @access  Public
+// GET /api/articles/slug/:slug
+// Public
 export const getArticleBySlug = async (req, res) => {
   try {
-    const article = await Article.findOne({ slug: req.params.slug });
+    const article = await Article.findOneAndUpdate(
+      { slug: req.params.slug },
+      { $inc: { viewCount: 1 } },
+      { new: true }
+    );
 
-    if (article) {
-      // Increment view count
-      article.viewCount += 1;
-      await article.save();
-
-      // Find related articles (same category, excluding this one)
-      const related = await Article.find({
-        category: article.category,
-        _id: { $ne: article._id }
-      })
-        .limit(3)
-        .select('title slug featuredImage category publishDate');
-
-      res.json({ article, related });
-    } else {
-      res.status(404).json({ message: 'Article not found' });
+    if (!article) {
+      return res.status(404).json({
+        message: "Article not found",
+      });
     }
+
+  //  3 related article 
+    const related = await Article.find({
+      category: article.category,
+      _id: { $ne: article._id },
+    })
+      .limit(3)
+      .select("title slug featuredImage category publishDate");
+
+    res.status(200).json({
+      article,
+      related,
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
-// @desc    Update article
-// @route   PUT /api/articles/:id
-// @access  Private (Admin)
-export const updateArticle = async (req, res) => {
-  const { title, summary, category, tags, featuredImage, fullContent, references, publishDate } = req.body;
 
+// @ Update article
+// PUT /api/articles/:id
+// Private (Admin)
+export const updateArticle = async (req, res) => {
   try {
     const article = await Article.findById(req.params.id);
 
-    if (article) {
-      // If title is changing, generate a new unique slug
-      if (title && title !== article.title) {
-        let baseSlug = generateSlug(title);
-        if (!baseSlug) baseSlug = 'article-' + Date.now();
-        let slug = baseSlug;
-        let exists = await Article.findOne({ slug, _id: { $ne: article._id } });
-        let count = 1;
-        while (exists) {
-          slug = `${baseSlug}-${count}`;
-          exists = await Article.findOne({ slug, _id: { $ne: article._id } });
-          count++;
-        }
-        article.slug = slug;
-        article.title = title;
+    if (!article) {
+      return res.status(404).json({
+        success: false,
+        message: "Article not found",
+      });
+    }
+
+    const {
+      title,
+      summary,
+      category,
+      tags,
+      references,
+      publishDate,
+    } = req.body;
+
+    const oldTitle = article.title;
+
+    // Update basic fields
+    if (title) article.title = title;
+    if (summary) article.summary = summary;
+    if (category) article.category = category;
+    if (publishDate) article.publishDate = publishDate;
+
+    // Update tags
+    if (tags) {
+      article.tags = tags
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean);
+    }
+
+    // Update references
+    if (references) {
+      article.references = references
+        .split(",")
+        .map((ref) => ref.trim())
+        .filter(Boolean);
+    }
+
+    // Update slug if title changed
+    if (title && title !== oldTitle) {
+      let baseSlug = generateSlug(title);
+      let slug = baseSlug;
+
+      let exists = await Article.findOne({
+        slug,
+        _id: { $ne: article._id },
+      });
+
+      let count = 1;
+
+      while (exists) {
+        slug = `${baseSlug}-${count}`;
+
+        exists = await Article.findOne({
+          slug,
+          _id: { $ne: article._id },
+        });
+
+        count++;
       }
 
-      article.summary = summary !== undefined ? summary : article.summary;
-      article.category = category !== undefined ? category : article.category;
-      article.tags = tags !== undefined ? tags : article.tags;
-      article.featuredImage = featuredImage !== undefined ? featuredImage : article.featuredImage;
-      article.fullContent = fullContent !== undefined ? fullContent : article.fullContent;
-      article.references = references !== undefined ? references : article.references;
-      article.publishDate = publishDate !== undefined ? publishDate : article.publishDate;
-
-      const updatedArticle = await article.save();
-      res.json(updatedArticle);
-    } else {
-      res.status(404).json({ message: 'Article not found' });
+      article.slug = slug;
     }
+
+    // Update Thumbnail
+    if (req.files?.thumbnail?.[0]) {
+      // Delete old image
+      if (article.featuredImage?.public_id) {
+        await cloudinary.uploader.destroy(
+          article.featuredImage.public_id
+        );
+      }
+
+      // Save new image
+      article.featuredImage = {
+        url: req.files.thumbnail[0].path,
+        public_id: req.files.thumbnail[0].filename,
+      };
+    }
+
+    // Update PDF
+    if (req.files?.pdf?.[0]) {
+      // Delete old PDF
+      if (article.pdf?.public_id) {
+        await cloudinary.uploader.destroy(
+          article.pdf.public_id,
+          { resource_type: "raw" }
+        );
+      }
+
+      // Save new PDF
+      article.pdf = {
+        url: req.files.pdf[0].path,
+        public_id: req.files.pdf[0].filename,
+      };
+    }
+
+    const updatedArticle = await article.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Article updated successfully",
+      article: updatedArticle,
+    });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
-// @desc    Delete article
-// @route   DELETE /api/articles/:id
-// @access  Private (Admin)
+
+
+
+//  Delete article
+//  DELETE /api/articles/:id
+//  Private (Admin)
+
+
 export const deleteArticle = async (req, res) => {
   try {
-    const result = await Article.deleteOne({ _id: req.params.id });
+    const article = await Article.findById(req.params.id);
 
-    if (result.deletedCount > 0) {
-      res.json({ message: 'Article removed' });
-    } else {
-      res.status(404).json({ message: 'Article not found' });
+    if (!article) {
+      return res.status(404).json({
+        success: false,
+        message: "Article not found",
+      });
     }
+
+    // Delete thumbnail
+    if (article.featuredImage?.public_id) {
+      await cloudinary.uploader.destroy(
+        article.featuredImage.public_id
+      );
+    }
+
+    // Delete PDF
+    if (article.pdfUrl?.public_id) {
+      await cloudinary.uploader.destroy(
+        article.pdfUrl.public_id,
+        { resource_type: "raw" }
+      );
+    }
+
+    await article.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message: "Article removed successfully",
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
