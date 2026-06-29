@@ -18,6 +18,8 @@ import uploadRoutes  from './routes/uploadsRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 import commentRoutes from './routes/commentRoutes.js'
 
+import adminUserRoutes from './routes/admin/adminUserRoutes.js'
+
 
 
 dotenv.config();
@@ -39,6 +41,9 @@ app.use(cookieParser());
 
 // API  upload testing 
 // app.use('/api/upload',uploadRoutes)
+
+
+app.use("/api/admin/users",adminUserRoutes)
 
 app.use("/api/users",userRoutes)
 app.use("/api/comments",commentRoutes)

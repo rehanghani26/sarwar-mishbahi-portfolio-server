@@ -1,11 +1,10 @@
-import jwt, { TokenExpiredError } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
-const protect = async (req, res, next) => {
+const userProtect = async (req, res, next) => {
   try {
     // Get token from cookie
     const token = req.cookies.token;
-    console.log(TokenExpiredError)
 
     if (!token) {
       return res.status(401).json({
@@ -27,7 +26,7 @@ const protect = async (req, res, next) => {
       });
     }
 
-    // Check if account is active
+    // Check account status
     if (!user.isActive) {
       return res.status(403).json({
         success: false,
@@ -35,16 +34,32 @@ const protect = async (req, res, next) => {
       });
     }
 
-    // Attach user to request
     req.user = user;
 
     next();
   } catch (error) {
-    return res.status(401).json({
+
+    if (error.name === "TokenExpiredError") {
+      return res.status(401).json({
+        success: false,
+        message: "Token has expired. Please login again.",
+      });
+    }
+
+    if (error.name === "JsonWebTokenError") {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid token.",
+      });
+    }
+
+    console.error(error);
+
+    return res.status(500).json({
       success: false,
-      message: "Invalid or expired token.",
+      message: "Internal Server Error.",
     });
   }
 };
 
-export default protect;
+export default userProtect;
