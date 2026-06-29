@@ -8,6 +8,8 @@ import {
   deleteQuestion
 } from '../controllers/questionController.js';
 import protect from '../middleware/authMiddleware.js';
+import userProtect from '../middleware/userProtect.js';
+import adminAuthorize from '../middleware/authorizeAdmin.js';
 
 const router = express.Router();
 
@@ -18,12 +20,12 @@ router.get('/public/:id', getPublicQuestionById);
 
 // Admin-only routes
 router.route('/')
-  .get(protect, getAdminQuestions);
+  .get(userProtect,adminAuthorize, getAdminQuestions);
 
 router.route('/answer/:id')
-  .put(protect, answerQuestion);
+  .put(userProtect,adminAuthorize, answerQuestion);
 
 router.route('/:id')
-  .delete(protect, deleteQuestion);
+  .delete(userProtect,adminAuthorize, deleteQuestion);
 
 export default router;

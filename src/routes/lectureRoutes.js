@@ -6,15 +6,17 @@ import {
   deleteLecture
 } from '../controllers/lectureController.js';
 import protect from '../middleware/authMiddleware.js';
+import userProtect from '../middleware/userProtect.js';
+import adminAuthorize from '../middleware/authorizeAdmin.js';
 
 const router = express.Router();
 
 router.route('/')
   .get(getLectures)
-  .post(protect, createLecture);
+  .post(userProtect,adminAuthorize, createLecture);
 
 router.route('/:id')
-  .put(protect, updateLecture)
-  .delete(protect, deleteLecture);
+  .put(userProtect,adminAuthorize, updateLecture)
+  .delete(userProtect,adminAuthorize, deleteLecture);
 
 export default router;

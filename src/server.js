@@ -5,7 +5,6 @@ import connectDB from './config/db.js';
 import cookieParser from "cookie-parser";
 
 // Route imports
-import authRoutes from './routes/authRoutes.js';
 import articleRoutes from './routes/articleRoutes.js';
 import fatwaRoutes from './routes/fatwaRoutes.js';
 import questionRoutes from './routes/questionRoutes.js';
@@ -48,7 +47,6 @@ app.use("/api/admin/users",adminUserRoutes)
 app.use("/api/users",userRoutes)
 app.use("/api/comments",commentRoutes)
 
-app.use('/api/auth', authRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/fatwas', fatwaRoutes);
 

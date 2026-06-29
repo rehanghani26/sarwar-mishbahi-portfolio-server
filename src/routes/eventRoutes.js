@@ -6,15 +6,17 @@ import {
   deleteEvent
 } from '../controllers/eventController.js';
 import protect from '../middleware/authMiddleware.js';
+import userProtect from '../middleware/userProtect.js';
+import adminAuthorize from '../middleware/authorizeAdmin.js';
 
 const router = express.Router();
 
 router.route('/')
   .get(getEvents)
-  .post(protect, createEvent);
+  .post(userProtect,adminAuthorize, createEvent);
 
 router.route('/:id')
-  .put(protect, updateEvent)
-  .delete(protect, deleteEvent);
+  .put(userProtect,adminAuthorize, updateEvent)
+  .delete(userProtect,adminAuthorize, deleteEvent);
 
 export default router;

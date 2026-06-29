@@ -6,15 +6,17 @@ import {
   deleteContactMessage
 } from '../controllers/contactController.js';
 import protect from '../middleware/authMiddleware.js';
+import userProtect from '../middleware/userProtect.js';
+import adminAuthorize from '../middleware/authorizeAdmin.js';
 
 const router = express.Router();
 
 router.route('/')
   .post(submitContactMessage)
-  .get(protect, getContactMessages);
+  .get(userProtect,adminAuthorize, getContactMessages);
 
 router.route('/:id')
-  .put(protect, markContactMessageRead)
-  .delete(protect, deleteContactMessage);
+  .put(userProtect,adminAuthorize, markContactMessageRead)
+  .delete(userProtect,adminAuthorize, deleteContactMessage);
 
 export default router;

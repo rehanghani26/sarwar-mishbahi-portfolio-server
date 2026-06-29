@@ -6,16 +6,17 @@ import {
   updateArticle,
   deleteArticle
 } from '../controllers/articleController.js';
-import protect from '../middleware/authMiddleware.js';
 import upload from '../middleware/upload.js';
 import { uploadErrorHandler } from '../middleware/uploadErrorHandler.js';
 import {setFolder} from '../middleware/setFolder.js'
+import userProtect from '../middleware/userProtect.js';
+import adminAuthorize from '../middleware/authorizeAdmin.js';
 
 const router = express.Router();
 
 router.route('/')
   .get(getArticles)
-  .post(protect,
+  .post(userProtect,adminAuthorize,
     setFolder("articles"),
     upload.fields(
     [
@@ -29,7 +30,7 @@ router.route('/slug/:slug')
   .get(getArticleBySlug);
 
 router.route('/:id')
-  .put(protect, 
+  .put(userProtect,adminAuthorize, 
    setFolder("articles"),
     
     upload.fields(
@@ -37,6 +38,6 @@ router.route('/:id')
       {name:'thumbnail',maxCount:1},
       {name:'pdf',maxCount:1}
     ]),updateArticle)
-  .delete(protect, deleteArticle);
+  .delete(userProtect,adminAuthorize, deleteArticle);
 
 export default router;

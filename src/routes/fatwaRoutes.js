@@ -10,12 +10,14 @@ import protect from '../middleware/authMiddleware.js';
 import { setFolder } from '../middleware/setFolder.js';
 import upload from '../middleware/upload.js';
 import { uploadErrorHandler } from '../middleware/uploadErrorHandler.js';
+import userProtect from '../middleware/userProtect.js';
+import adminAuthorize from '../middleware/authorizeAdmin.js';
 
 const router = express.Router();
 
 router.route('/')
   .get(getFatwas)
-  .post(protect,setFolder("fatwas"), upload.fields(
+  .post(userProtect,adminAuthorize,setFolder("fatwas"), upload.fields(
       [
         {name:'pdf',maxCount:1}
       ]),
@@ -26,12 +28,12 @@ router.route('/slug/:slug')
   .get(getFatwaBySlug);
 
 router.route('/:id')
-  .put(protect, setFolder("fatwas"),
+  .put(userProtect,adminAuthorize, setFolder("fatwas"),
   upload.fields(
       [
         {name:'pdf',maxCount:1}
       ]),
       uploadErrorHandler,updateFatwa)
-  .delete(protect, deleteFatwa);
+  .delete(userProtect,adminAuthorize, deleteFatwa);
 
 export default router;

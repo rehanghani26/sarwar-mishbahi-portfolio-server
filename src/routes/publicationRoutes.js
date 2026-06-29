@@ -10,6 +10,8 @@ import protect from '../middleware/authMiddleware.js';
 import { setFolder } from '../middleware/setFolder.js';
 import upload from '../middleware/upload.js';
 import { uploadErrorHandler } from '../middleware/uploadErrorHandler.js';
+import userProtect from '../middleware/userProtect.js';
+import adminAuthorize from '../middleware/authorizeAdmin.js';
 
 const router = express.Router();
 
@@ -27,12 +29,12 @@ router.route('/slug/:slug')
       .get(getBookBySlug);
 
 router.route('/:id')
-  .put(protect,setFolder("books"),upload.fields(
+  .put(userProtect,adminAuthorize,setFolder("books"),upload.fields(
     [
       {name:'coverImage',maxCount:1},
       {name:'pdf',maxCount:1}
     ]),
     uploadErrorHandler, updateBook)
-  .delete(protect, deleteBook);
+  .delete(userProtect,adminAuthorize, deleteBook);
 
 export default router;

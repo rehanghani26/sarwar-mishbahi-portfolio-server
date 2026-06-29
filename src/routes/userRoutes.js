@@ -4,6 +4,7 @@ import protect from "../middleware/authMiddleware.js";
 import upload from "../middleware/upload.js";
 import { uploadErrorHandler } from "../middleware/uploadErrorHandler.js";
 import { setFolder } from "../middleware/setFolder.js";
+import userProtect from "../middleware/userProtect.js";
 
 const router = express.Router();
 
@@ -13,14 +14,14 @@ router.post("/register", createUser);
 // Login User
 router.post("/login", loginUser);
 
-router.get("/me", protect, getCurrentUser);
+router.get("/me", userProtect, getCurrentUser);
 
 // Logout User
-router.post("/logout", protect, logoutUser);
+router.post("/logout", userProtect, logoutUser);
 
 router.put(
   "/update_profile",
-  protect,
+  userProtect,
   setFolder("users profile"),
   upload.single("profileImage"),
   uploadErrorHandler,
@@ -30,7 +31,7 @@ router.put(
 
 router.delete(
   "/me",
-  protect,
+  userProtect,
   deleteMyAccount
 
 )
