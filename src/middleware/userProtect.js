@@ -1,10 +1,11 @@
-import jwt from "jsonwebtoken";
+import jwt, { TokenExpiredError } from "jsonwebtoken";
 import User from "../models/User.js";
 
 const protect = async (req, res, next) => {
   try {
     // Get token from cookie
     const token = req.cookies.token;
+    console.log(TokenExpiredError)
 
     if (!token) {
       return res.status(401).json({

@@ -7,21 +7,39 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, "Name is required"],
       trim: true,
-      maxlength: 100,
+      minlength: [2, "Name must be at least 2 characters"],
+      maxlength: [100, "Name cannot exceed 100 characters"],
     },
 
-    email: {
+    loginEmail: {
       type: String,
-      required: [true, "Email is required"],
       unique: true,
+      sparse: true,
       lowercase: true,
       trim: true,
+      
+    },
+
+    // Used for login (when identifier is a phone number)
+    loginPhone: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      
+    },
+
+    // Optional contact phone number
+    contactPhone: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     password: {
       type: String,
       required: [true, "Password is required"],
-      minlength: 6,
+      minlength: [6, "Password must be at least 6 characters"],
       select: false,
     },
 
@@ -31,16 +49,16 @@ const userSchema = new mongoose.Schema(
       default: "user",
     },
 
-    profileImage: {
-      type: String,
-      default: "",
-    },
-
-    phone: {
-      type: String,
-      default: "",
-      trim: true,
-    },
+ profileImage: {
+  url: {
+    type: String,
+    default: "",
+  },
+  public_id: {
+    type: String,
+    default: "",
+  },
+},
 
     isActive: {
       type: Boolean,
@@ -58,6 +76,18 @@ const userSchema = new mongoose.Schema(
   }
 );
 
+// Either email or login phone is required
+userSchema.pre("validate", function (next) {
+  if (!this.loginEmail && !this.loginPhone) {
+    this.invalidate(
+      "email",
+      "Either email or login phone is required."
+    );
+  }
+
+  next();
+});
+
 // Hash password before saving
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
@@ -66,9 +96,9 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-// Compare entered password with hashed password
+// Compare password
 userSchema.methods.matchPassword = async function (enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
+  return bcrypt.compare(enteredPassword, this.password);
 };
 
 const User = mongoose.model("User", userSchema);

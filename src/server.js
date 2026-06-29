@@ -16,6 +16,7 @@ import contactRoutes from './routes/contactRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import uploadRoutes  from './routes/uploadsRoutes.js'
 import userRoutes from './routes/userRoutes.js'
+import commentRoutes from './routes/commentRoutes.js'
 
 
 
@@ -40,6 +41,7 @@ app.use(cookieParser());
 // app.use('/api/upload',uploadRoutes)
 
 app.use("/api/users",userRoutes)
+app.use("/api/comments",commentRoutes)
 
 app.use('/api/auth', authRoutes);
 app.use('/api/articles', articleRoutes);
