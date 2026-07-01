@@ -19,6 +19,10 @@ import commentRoutes from './routes/commentRoutes.js'
 
 import adminUserRoutes from './routes/admin/adminUserRoutes.js'
 
+import { swaggerUi, specs } from "./swagger.js";
+
+
+
 
 
 dotenv.config();
@@ -34,15 +38,45 @@ connectDB();
 const app = express();
 
 // Standard middlewares
-app.use(cors());
+const allowedOrigins = [
+  "http://127.0.0.1:5500",
+  "http://localhost:5173",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    // Browser ke alawa tools (Insomnia/Postman) ke liye
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Not allowed by CORS"));
+  },
+  credentials: true,
+}));
+
+
+
 app.use(express.json());
 app.use(cookieParser());
 
 // API  upload testing 
 // app.use('/api/upload',uploadRoutes)
 
-
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(specs, {
+    swaggerOptions: {
+      withCredentials: true,
+    },
+  })
+);
 app.use("/api/admin/users",adminUserRoutes)
+
 
 app.use("/api/users",userRoutes)
 app.use("/api/comments",commentRoutes)

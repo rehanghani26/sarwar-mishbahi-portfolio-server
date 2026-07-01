@@ -5,7 +5,6 @@ import {
   updateEvent,
   deleteEvent
 } from '../controllers/eventController.js';
-import protect from '../middleware/authMiddleware.js';
 import userProtect from '../middleware/userProtect.js';
 import adminAuthorize from '../middleware/authorizeAdmin.js';
 

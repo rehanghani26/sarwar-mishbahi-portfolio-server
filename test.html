@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cookie Authentication Test</title>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      max-width:600px;
+      margin:50px auto;
+    }
+
+    input{
+      width:100%;
+      padding:10px;
+      margin:10px 0;
+    }
+
+    button{
+      padding:10px 20px;
+      margin:5px;
+      cursor:pointer;
+    }
+
+    pre{
+      background:#f4f4f4;
+      padding:15px;
+      overflow:auto;
+    }
+  </style>
+</head>
+<body>
+
+<h2>JWT Cookie Test</h2>
+
+<input
+id="identifier"
+placeholder="Email or Phone"
+/>
+
+<input
+id="password"
+type="password"
+placeholder="Password"
+/>
+
+<button onclick="login()">Login</button>
+
+<button onclick="getMe()">Get Current User</button>
+
+<button onclick="logout()">Logout</button>
+
+<h3>Response</h3>
+
+<pre id="result"></pre>
+
+<script>
+
+const BASE_URL = "http://127.0.0.1:5000/api";
+
+async function login(){
+
+    const identifier =
+    document.getElementById("identifier").value;
+
+    const password =
+    document.getElementById("password").value;
+
+    const res = await fetch(`${BASE_URL}/users/login`,{
+
+        method:"POST",
+
+        credentials:"include",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            identifier,
+            password
+        })
+
+    });
+
+    const data = await res.json();
+
+    document.getElementById("result").textContent =
+    JSON.stringify(data,null,2);
+
+}
+
+async function getMe(){
+
+    const res = await fetch(`${BASE_URL}/users/me`,{
+
+        method:"GET",
+
+        credentials:"include"
+
+    });
+
+    const data = await res.json();
+
+    document.getElementById("result").textContent =
+    JSON.stringify(data,null,2);
+
+}
+
+async function logout(){
+
+    const res = await fetch(`${BASE_URL}/users/logout`,{
+
+        method:"POST",
+
+        credentials:"include"
+
+    });
+
+    const data = await res.json();
+
+    document.getElementById("result").textContent =
+    JSON.stringify(data,null,2);
+
+}
+
+</script>
+
+</body>
+</html>

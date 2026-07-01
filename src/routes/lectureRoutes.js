@@ -5,7 +5,6 @@ import {
   updateLecture,
   deleteLecture
 } from '../controllers/lectureController.js';
-import protect from '../middleware/authMiddleware.js';
 import userProtect from '../middleware/userProtect.js';
 import adminAuthorize from '../middleware/authorizeAdmin.js';
 
