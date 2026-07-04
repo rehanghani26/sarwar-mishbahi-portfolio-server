@@ -19,6 +19,7 @@ import commentRoutes from './routes/commentRoutes.js'
 
 import adminUserRoutes from './routes/admin/adminUserRoutes.js'
 import adminCommentRoutes from './routes/admin/adminCommentRoute.js'
+import adminQuestionRoutes from './routes/admin/adminQuestionRoutes.js'
 
 import { swaggerUi, specs } from "./swagger.js";
 
@@ -77,6 +78,7 @@ app.use(
   })
 );
 app.use("/api/admin/users",adminUserRoutes)
+app.use("/api/admin/questions",adminQuestionRoutes)
 app.use("/api/comments/admin",adminCommentRoutes)
 
 
