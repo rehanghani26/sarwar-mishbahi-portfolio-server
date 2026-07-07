@@ -43,6 +43,7 @@ const app = express();
 const allowedOrigins = [
   "http://127.0.0.1:5500",
   "http://localhost:5173",
+  "https://sarwar-mishbahi-portfolio.vercel.app",
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
