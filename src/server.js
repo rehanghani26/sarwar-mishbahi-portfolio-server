@@ -31,7 +31,9 @@ dotenv.config();
 
 // solved dns problem in my system
 import dns from 'node:dns';
-dns.setServers(['8.8.8.8', '8.8.4.4']);
+if (process.env.NODE_ENV !== 'production' && !process.env.RENDER) {
+  dns.setServers(['8.8.8.8', '8.8.4.4']);
+}
 
 
 // Connect to MongoDB
@@ -40,24 +42,14 @@ connectDB();
 const app = express();
 
 // Standard middlewares
-const allowedOrigins = [
-  "http://127.0.0.1:5500",
-  "http://localhost:5173",
-  "https://sarwar-mishbahi-portfolio.vercel.app",
-  process.env.FRONTEND_URL,
-].filter(Boolean);
+// const allowedOrigins = [
+//   "http://127.0.0.1:5500",
+//   "http://localhost:5173",
+//   process.env.FRONTEND_URL ? process.env.FRONTEND_URL.replace(/\/$/, '') : null,
+// ].filter(Boolean);
 
 app.use(cors({
-  origin(origin, callback) {
-    // Browser ke alawa tools (Insomnia/Postman) ke liye
-    if (!origin) return callback(null, true);
-
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    return callback(new Error("Not allowed by CORS"));
-  },
+  origin: true, // Allow from any source
   credentials: true,
 }));
 
