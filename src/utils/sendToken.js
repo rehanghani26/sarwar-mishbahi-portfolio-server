@@ -14,6 +14,8 @@ const sendToken = ({
     maxAge: 365 * 24 * 60 * 60 * 1000, // 1y
   });
 
+  // sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+
   // Send Response
   return res.status(statusCode).json({
     success: true,
