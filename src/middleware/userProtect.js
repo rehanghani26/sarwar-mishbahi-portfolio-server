@@ -3,10 +3,15 @@ import User from "../models/User.js";
 
 const userProtect = async (req, res, next) => {
   try {
-    // Get token from cookie
-  // console.log("Cookies:", req.cookies);
-  // console.log("Cookie Header:", req.headers.cookie);
-    const token = req.cookies.token;
+    // Check cookie first, then fall back to Authorization: Bearer header
+    let token = req.cookies.token;
+
+    if (!token) {
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        token = authHeader.split(' ')[1];
+      }
+    }
 
     if (!token) {
       return res.status(401).json({
