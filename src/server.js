@@ -21,7 +21,14 @@ import adminUserRoutes from './routes/admin/adminUserRoutes.js'
 import adminCommentRoutes from './routes/admin/adminCommentRoute.js'
 import adminQuestionRoutes from './routes/admin/adminQuestionRoutes.js'
 
+import "./config/firebaseAdmin.js";
+import { getApps } from "firebase-admin/app";
+
 import { swaggerUi, specs } from "./swagger.js";
+
+import useragent from "express-useragent";
+
+
 
 
 
@@ -78,6 +85,11 @@ app.use(
     },
   })
 );
+
+console.log("Firebase Apps:", getApps().length);
+app.use(useragent.express());
+
+
 app.use("/api/admin/users",adminUserRoutes)
 app.use("/api/admin/questions",adminQuestionRoutes)
 app.use("/api/comments/admin",adminCommentRoutes)
@@ -120,5 +132,5 @@ const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
 console.log(
-  `Server running in ${process.env.NODE_ENV || 'development'} mode at http://127.0.0.1:${PORT}`
+  `Server running in ${process.env.NODE_ENV || 'development'} mode at http://127.0.0.1:${PORT} `
 );});
