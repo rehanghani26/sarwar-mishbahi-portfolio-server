@@ -2,7 +2,6 @@ import WebsiteSettings from '../models/WebsiteSettings.js';
 import Article from '../models/Article.js';
 import Fatwa from '../models/Fatwa.js';
 import Question from '../models/Question.js';
-import Publication from '../models/Publication.js';
 import Lecture from '../models/Lecture.js';
 import Contact from '../models/Contact.js';
 import User from '../models/User.js';
@@ -111,7 +110,7 @@ export const getStats = async (req, res) => {
     ] = await Promise.all([
       Article.countDocuments(),
       Fatwa.countDocuments(),
-      Publication.countDocuments(),
+      Book.countDocuments(),
       Lecture.countDocuments(),
       Question.countDocuments(),
       Question.countDocuments({ status: 'pending' }),
