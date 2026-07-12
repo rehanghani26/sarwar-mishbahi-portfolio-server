@@ -5,6 +5,7 @@ import Question from '../models/Question.js';
 import Lecture from '../models/Lecture.js';
 import Contact from '../models/Contact.js';
 import User from '../models/User.js';
+import Book from '../models/Publication.js';
 
 // @desc    Get website settings
 // @route   GET /api/settings
