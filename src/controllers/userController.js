@@ -1,5 +1,5 @@
 import User from "../models/User.js";
-import generateToken from "../utils/generateToken.js"
+import generateToken from "../utils/generateToken.js";
 import sendToken from "../utils/sendToken.js";
 
 //  Create User
@@ -77,12 +77,12 @@ export const createUser = async (req, res) => {
     //     contactPhone: contactPhone.trim(),
     //   });
 
-      // if (contactExists) {
-      //   return res.status(409).json({
-      //     success: false,
-      //     message: "Contact phone number already exists.",
-      //   });
-      //}
+    // if (contactExists) {
+    //   return res.status(409).json({
+    //     success: false,
+    //     message: "Contact phone number already exists.",
+    //   });
+    //}
     //}
 
     const user = await User.create({
@@ -95,16 +95,13 @@ export const createUser = async (req, res) => {
 
     const token = generateToken(user._id);
 
- 
-     return sendToken({
+    return sendToken({
       res,
       token,
       user,
-      statusCode:201,
-      message:"User registered successfully."
-    })
-
-  
+      statusCode: 201,
+      message: "User registered successfully.",
+    });
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -189,17 +186,13 @@ export const loginUser = async (req, res) => {
     // Generate JWT
     const token = generateToken(user._id);
 
-
-
     return sendToken({
       res,
       token,
       user,
-      statusCode:200,
-      message:"login successful"
-    })
-
-
+      statusCode: 200,
+      message: "login successful",
+    });
   } catch (error) {
     console.error("Login Error:", error);
 
@@ -245,9 +238,6 @@ export const getCurrentUser = async (req, res) => {
     });
   }
 };
-
-
-
 
 export const updateMyProfile = async (req, res) => {
   try {
@@ -295,31 +285,30 @@ export const updateMyProfile = async (req, res) => {
     }
 
     // Update profile image
-if (req.file) {
-  if (user.profileImage?.public_id) {
-    await cloudinary.uploader.destroy(user.profileImage.public_id);
-  }
+    if (req.file) {
+      if (user.profileImage?.public_id) {
+        await cloudinary.uploader.destroy(user.profileImage.public_id);
+      }
 
-  user.profileImage = {
-    url: req.file.path,
-    public_id: req.file.filename,
-  };
-}
+      user.profileImage = {
+        url: req.file.path,
+        public_id: req.file.filename,
+      };
+    }
     await user.save();
 
     return res.status(200).json({
       success: true,
       message: "Profile updated successfully.",
       data: {
-       _id: user._id,
+        _id: user._id,
         name: user.name,
         loginEmail: user.loginEmail,
         loginPhone: user.loginPhone,
         contactPhone: user.contactPhone,
         role: user.role,
         profileImage: user.profileImage,
-        isActive: user.isActive
-        
+        isActive: user.isActive,
       },
     });
   } catch (error) {
@@ -331,7 +320,6 @@ if (req.file) {
     });
   }
 };
-
 
 // Delete My Account (Soft Delete)
 // DELETE /api/users/deleteacc

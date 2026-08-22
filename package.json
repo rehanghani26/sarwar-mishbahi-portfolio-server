@@ -18,6 +18,7 @@
     "express": "^4.19.2",
     "express-useragent": "^2.2.1",
     "firebase-admin": "^14.1.0",
+    "googleapis": "^140.0.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.2.0",
     "multer": "^2.2.0",
